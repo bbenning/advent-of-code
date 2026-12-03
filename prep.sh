@@ -19,6 +19,7 @@ mkdir -p src/test/resources/"$1"/day"$DAYSTRING"/
 
 
 #SESSION_COOKIE=$(cat .session_cookie_github)
+#login below with my email, not sure what happened to my old logins...
 SESSION_COOKIE=$(cat .session_cookie)
 curl "https://adventofcode.com/$1/day/$2/input" \
     -H "cookie: session=$SESSION_COOKIE" > src/test/resources/"$1"/day"$DAYSTRING"/day"$DAYSTRING".input
@@ -33,7 +34,7 @@ if [ -e "$inputfile" ]; then
     # Check if the number of lines is 1
     if [ "$num_lines" -eq 1 ]; then
         cp src/main/resources/template/DayNSingleString.template src/main/kotlin/solution/_"$1"/Day"$DAYSTRING".kt
-        cp src/test/resources/template/DayNsingleStringTest.template src/test/kotlin/solution/_"$1"/Day"$DAYSTRING"Test.kt
+        cp src/test/resources/template/DayNSingleStringTest.template src/test/kotlin/solution/_"$1"/Day"$DAYSTRING"Test.kt
     else
         cp src/main/resources/template/DayN.template src/main/kotlin/solution/_"$1"/Day"$DAYSTRING".kt
         cp src/test/resources/template/DayNTest.template src/test/kotlin/solution/_"$1"/Day"$DAYSTRING"Test.kt
@@ -47,11 +48,21 @@ sed -i "s/#DAY#/$DAYSTRING/g" src/main/kotlin/solution/_"$1"/Day"$DAYSTRING".kt
 sed -i "s/#YEAR#/$1/g" src/test/kotlin/solution/_"$1"/Day"$DAYSTRING"Test.kt
 sed -i "s/#DAY#/$DAYSTRING/g" src/test/kotlin/solution/_"$1"/Day"$DAYSTRING"Test.kt
 
-sensible-browser "https://adventofcode.com/$1/day/$2"
+if command -v xdg-open >/dev/null 2>&1; then
+    xdg-open "https://adventofcode.com/$1/day/$2" </dev/null >/dev/null 2>&1 &
+elif command -v sensible-browser >/dev/null 2>&1; then
+    sensible-browser "https://adventofcode.com/$1/day/$2" </dev/null >/dev/null 2>&1 &
+fi
 
-/mnt/c/Program\ Files/JetBrains/IntelliJ\ IDEA\ 2025.2.1/bin/idea64.exe ./src/test/resources/"$1"/day"${DAYSTRING}"/day"${DAYSTRING}".input
-/mnt/c/Program\ Files/JetBrains/IntelliJ\ IDEA\ 2025.2.1/bin/idea64.exe ./src/test/resources/"$1"/day"${DAYSTRING}"/day"${DAYSTRING}".sample1
-/mnt/c/Program\ Files/JetBrains/IntelliJ\ IDEA\ 2025.2.1/bin/idea64.exe ./src/main/kotlin/solution/_"$1"/Day"${DAYSTRING}".kt
-/mnt/c/Program\ Files/JetBrains/IntelliJ\ IDEA\ 2025.2.1/bin/idea64.exe ./src/test/kotlin/solution/_"$1"/Day"${DAYSTRING}"Test.kt
+IDEA_CMD=$(command -v intellij-idea || command -v idea || command -v idea.sh)
+if [ -n "$IDEA_CMD" ]; then
+    "$IDEA_CMD" . \
+        ./src/test/resources/"$1"/day"${DAYSTRING}"/day"${DAYSTRING}".input \
+        ./src/test/resources/"$1"/day"${DAYSTRING}"/day"${DAYSTRING}".sample1 \
+        ./src/main/kotlin/solution/_"$1"/Day"${DAYSTRING}".kt \
+        ./src/test/kotlin/solution/_"$1"/Day"${DAYSTRING}"Test.kt </dev/null >/dev/null 2>&1 &
+else
+    echo "Warning: IntelliJ IDEA launcher (intellij-idea, idea, or idea.sh) not found in PATH" >&2
+fi
 
-gradle test --tests "solution._$1.Day${DAYSTRING}Test"
+./gradlew test --tests "solution._$1.Day${DAYSTRING}Test"
