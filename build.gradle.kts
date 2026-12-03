@@ -1,7 +1,7 @@
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 
 plugins {
-    kotlin("jvm") version "1.9.20"
+    kotlin("jvm") version "2.1.20"
 }
 
 repositories {
@@ -27,10 +27,13 @@ dependencies {
     testImplementation("org.assertj:assertj-core:3.24.2") {
         because("AssertJ is nice to make assertions with in tests")
     }
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher") {
+        because("Gradle 9 no longer provides the JUnit Platform launcher on the test classpath automatically")
+    }
 }
 
 kotlin{
-    jvmToolchain(21)
+    jvmToolchain(23)
 }
 
 tasks {
